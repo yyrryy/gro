@@ -67,12 +67,14 @@
                 </div>
             </div>
 
-            <div class="col-7 row productsholder d-none">
-              <div class="col-12">
+            <div class="col-7 row productsholder">
+              <div class="col-3">
 
-                <select class="resultsholderbondevi mb-2 form-select " style="width: 100%;" id="productsselect2">
+                <input class="addref mb-2 form-control col-6" placeholder="reference" name="addref">
+              </div>
+              <div class="col-6">
 
-                </select>
+                <input class="addname mb-2 form-control col-6" placeholder="Designation" name="addname">
               </div>
               <div class="col-3">
                 <input type="number" class="form-control" placeholder="Quantité" name="addqty">
@@ -84,10 +86,10 @@
                 <div class="addclientprice text-danger"></div>
               </div>
               <div class="col-3">
-                <input type="number" class="form-control" placeholder="Remise" name="addremise">
+                <input type="number" class="form-control" placeholder="Remise" name="addremise" value="0">
               </div>
               <div class="col-3">
-                <button class="btn" onclick="addrowbondevi(event)" style="border: 4px solid;
+                <button class="btn" onclick="addrowbondevipos(event)" style="border: 4px solid;
                 border-color: var(--darkblue);
                 border-radius: 10px;
                 height: 36px;
@@ -125,13 +127,10 @@
                   <tr>
                       <td style="padding: 2px 0; font-size: 13px; width: 9%;">REF</td>
                       <td style="padding: 2px 0; font-size: 13px;">Article</td>
-                      <td style="padding: 2px 0; font-size: 13px; width: 9%;">Dernier Pr.</td>
-                      <td style="padding: 2px 0; font-size: 13px;">Stock</td>
-                      <td style="padding: 2px 0; font-size: 13px; width: 9%;">Dernier Pr. cli</td>
                       <td style="padding: 2px 0; font-size: 13px;width: 6%;" >Quantité</td>
                       <td style="padding: 2px 0; font-size: 13px;width: 6%;" >Prix unit.</td>
                       <td style="padding: 2px 0; font-size: 13px;width: 3%;" >Remise</td>
-                      <td style="padding: 2px 0; font-size: 13px;width: 6%;" >Prix Net</td>
+                      <!-- <td style="padding: 2px 0; font-size: 13px;width: 6%;" >Prix Net</td> -->
                       <td style="padding: 2px 0; font-size: 13px;">Total</td>
                   </tr>
               </thead>
@@ -227,9 +226,9 @@
                 $(event.target).parent().remove()
                 // remove id from localstorage
 
-                pdcts=JSON.parse(localStorage.getItem('pdctsinbondevi'))
+                pdcts=JSON.parse(localStorage.getItem('pdctsinbondevipos'))
                 pdcts.splice(pdcts.indexOf(id.toString()), 1)
-                localStorage.setItem('pdctsinbondevi', JSON.stringify(pdcts))
+                localStorage.setItem('pdctsinbondevipos', JSON.stringify(pdcts))
                 // update total
                 let totalbon = parseFloat(parentdiv.find('.totalbondevi').text())
                 let totalrow = parseFloat($(event.target).parent().find('.total').text())
@@ -237,7 +236,7 @@
                 parentdiv.find('.totalbondevi').html(totalbonvalue)
                 // Reset the count
                 clicksinbl = 0;
-                removeinlocalstorage('bondevi', id)
+                removeinlocalstorage('bondevipos', id)
 
               }
                 , function(){ alertify.error('Cancel')});
@@ -246,14 +245,14 @@
           }
       }
 
-  function addrowbondevi(event){
+  function addrowbondevipos(event){
         let target=$(event.target)
         parentdiv=target.parent().parent().parent().parent()
-        console.log(parentdiv)
         // this reset the select2 value
         // $('.resultsholderbondevi').val('').trigger('change')
         // ids of products in bon stored in localstorage
         let bonachatbody = parentdiv.find('.bondevibody')
+        let addref=parentdiv.find('[name="addref"]')
         let addname=parentdiv.find('[name="addname"]')
         let addqty=parentdiv.find('[name="addqty"]')
         let addprice=parentdiv.find('[name="addprice"]')
@@ -263,163 +262,75 @@
           alertify.error('Veuillez remplir tous les champs')
           return
         }
-        var [ref, name, dp, stock, stockfacture, id, sellprice, remise, netprice, representprice] = addname.attr('data').split('§');
-        console.log(ref, name, dp, stock, id, sellprice, remise, netprice, representprice)
-        pdcts=JSON.parse(localStorage.getItem('pdctsinbondevi')) || []
-        console.log(id, pdcts, pdcts.includes(id))
-        if (pdcts.includes(id)){
-          parentdiv.find('.addstock').val('')
-          parentdiv.find('.addstockfacture').val('')
-          addqty.val('')
-          addname.val('')
-          addremise.val('')
-          addprice.val('')
-          alertify.error('Ce produit est deja dans le bon')
-          $('.resultsholderbondevi').select2('open')
+        ref = addref.val()
+        name=addname.val()
+        qty=addqty.val()
+        price=addprice.val()
+        remise=addremise.val()
+        pdcts=JSON.parse(localStorage.getItem('pdctsinbondevipos')) || []
+        // if (pdcts.includes(id)){
+        //   parentdiv.find('.addstock').val('')
+        //   parentdiv.find('.addstockfacture').val('')
+        //   addqty.val('')
+        //   addname.val('')
+        //   addremise.val('')
+        //   addprice.val('')
+        //   alertify.error('Ce produit est deja dans le bon')
+        //   $('.resultsholderbondevi').select2('open')
 
-          return
-        }
+        //   return
+        // }
 
         // here is the case if qty is greater than stock
-        console.log(addqty.val(), stock)
-        
-        if (parseInt(addqty.val())>parseInt(stock)){
-          console.log('qty', addqty.val(), 'stock', stock, 'qty > stock', addqty>stock)
 
-          alertify.confirm('Quantité superieur au stock', 'Voulez vous continuer ?', function(){
-            if (addqty.val()=='' || addprice.val()=='' || addremise.val()==''){
-              alertify.error('Veuillez remplir tous les champs')
-              return
-            }
-
-            if (pdcts.includes(id)){
-              parentdiv.find('.addstock').val('')
-              parentdiv.find('.addstockfacture').val('')
-              addqty.val('')
-              addname.val('')
-              addremise.val('')
-              addprice.val('')
-              alertify.error('Ce produit est deja dans le bon')
-              $('.resultsholderbondevi').select2('open')
-              return
-            }
-            pdcts.push(id)
-            localStorage.setItem('pdctsinbondevi', JSON.stringify(pdcts))
-            afterremise=parseFloat(addprice.val())*parseFloat(addremise.val())/100
-            let net=(parseFloat(addprice.val())-(parseFloat(addprice.val())*parseFloat(addremise.val())/100))
-            console.log(net)
-            let addtotal=(parseFloat(addqty.val())*parseFloat(net)).toFixed(2)
-            let tr = `
-            <tr class="itemrow ${stock<=0? "text-danger":"" }" id=${id}>: 2
-                <td style="padding: 2px 0; font-size: 13px;" class="ref" onclick="removelinebl(event, ${id})">${ref}</td>
-                <td style="padding: 2px 0; font-size: 13px;" class="name text-start">${name}</td>
-                <td style="paddingpx 0; font-size: 13px;" class="dp">${dp}</td>
-                <td style="padding: 2px 0; font-size: 13px;" class="stock">${stock}</td>
-                <td style="padding: 2px 0; font-size: 13px;" class="clientprice">${priceclient}</td>
-                <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate qty notemptylivraison" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevi', ${id})" name="qty" value="${addqty.val()}" style="height:23px; width:100%;"></td>
-                <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate price notemptylivraison" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevi', ${id})" name="price" value="${addprice.val()}" step=0.01 style="height:23px; width:100%;"></td>
-                <td style="padding: 2px 0; font-size: 13px;"><input type="number" value="${addremise.val()}" class="calculate remise" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevi', ${id})" name="remise" style="height:23px; width:100%;"></td>
-                <td style="padding: 2px 0; font-size: 13px;" class="netprice">${netprice}</td>
-                <td style="padding: 2px 0; font-size: 13px;" class="total">${addtotal}</td>
-                <input type="hidden" name="productid" value="${id}">
-
-            </tr>
-            `
-            item={
-              'id': id,
-              'qty': addqty.val(),
-              'price': addprice.val(),
-              'remise': addremise.val(),
-              'total': addtotal,
-              'name': name,
-              'ref': ref,
-              'dp': dp,
-              'stock': stock,
-              'clientprice': priceclient,
-              'netprice': netprice
-            }
-            // prepare item to be saved in localstorage
-            
-            bonachatbody.prepend(tr)
-            // delete selected option
-            parentdiv.find('.addstock').val('')
-            parentdiv.find('.addstockfacture').val('')
-            addqty.val('')
-            addname.val('')
-            addremise.val('')
-            addprice.val('')
-            var totalSum = 0;
-            parentdiv.find('.total').each(function() {
-              totalSum += parseFloat($(this).text());
-            });
-            
-            console.log('saving items')
-            parentdiv.find('.totalbon').text(totalSum.toFixed(2))
-            parentdiv.find('.resultsholderbondevi').select2('open')
-          }, function(){
-            alertify.error('Cancel')
-            parentdiv.find('.resultsholderbondevi').select2('open')
-
-          }
-          );
-          return
-        }
-
-        pdcts.push(id)
-        localStorage.setItem('pdctsinbondevi', JSON.stringify(pdcts))
         afterremise=parseFloat(addprice.val())*parseFloat(addremise.val())/100
-        console.log(afterremise)
         let net=(parseFloat(addprice.val())-(parseFloat(addprice.val())*parseFloat(addremise.val())/100))
-        console.log(net)
         let addtotal=(parseFloat(addqty.val())*parseFloat(net)).toFixed(2)
         let tr = `
-        <tr class="itemrow ${stock<=0? "text-danger":"" }">: 2
-            <td style="padding: 2px 0; font-size: 13px;" class="ref" onclick="removelinebl(event, ${id})">${ref}</td>
-            <td style="padding: 2px 0; font-size: 13px;" class="name text-start">${name}</td>
-            <td style="paddingpx 0; font-size: 13px;" class="dp">${dp}</td>
-            <td style="padding: 2px 0; font-size: 13px;" class="stock">${stock}</td>
-            <td style="padding: 2px 0; font-size: 13px;" class="clientprice">${priceclient}</td>
-            <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate qty notemptylivraison" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevi', ${id})" name="qty" value="${addqty.val()}" style="height:23px; width:100%;"></td>
-            <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate price notemptylivraison" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevi', ${id})" name="price" value="${addprice.val()}" step=0.01 style="height:23px; width:100%;"></td>
-            <td style="padding: 2px 0; font-size: 13px;"><input type="number" value="${addremise.val()}" class="calculate remise" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevi', ${id})" name="remise" style="height:23px; width:100%;"></td>
-            <td style="padding: 2px 0; font-size: 13px;" class="netprice">${netprice}</td>
-            <td style="padding: 2px 0; font-size: 13px;" class="total">${addtotal}</td>
-            <input type="hidden" name="productid" value="${id}">
-
-        </tr>
+        <tr class="itemrow">
+                <td style="padding: 2px 0; font-size: 13px;" class="ref" onclick="removelinebl(event)">${ref}</td>
+                <td style="padding: 2px 0; font-size: 13px;" class="name text-start">${name}</td>
+                <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate qty notemptylivraison" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevipos')" name="qty" value="${addqty.val()}" style="height:23px; width:100%;"></td>
+                <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate price notemptylivraison" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevipos')" name="price" value="${addprice.val()}" step=0.01 style="height:23px; width:100%;"></td>
+                <td style="padding: 2px 0; font-size: 13px;"><input type="number" value="${addremise.val()}" class="calculate remise" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevipos')" name="remise" style="height:23px; width:100%;"></td>
+                <td style="padding: 2px 0; font-size: 13px;" class="total">${addtotal}</td>
+            </tr>
         `
+        $(".submitbondevi").removeClass('disabled')
         item={
-          'id': id,
           'qty': addqty.val(),
           'price': addprice.val(),
           'remise': addremise.val(),
           'total': addtotal,
           'name': name,
           'ref': ref,
-          'dp': dp,
-          'stock': stock,
-          'clientprice': priceclient,
-          'netprice': netprice
+          // 'dp': dp,
+          // 'stock': stock,
+          // 'clientprice': priceclient,
+          // 'netprice': netprice
         }
+        console.log("here1")
         bonachatbody.prepend(tr)
         // delete selected option
         addqty.val('')
+        addref.val('')
         addname.val('')
-        addremise.val('')
+        addremise.val('0')
         addprice.val('')
         parentdiv.find('.addstock').val('')
-          parentdiv.find('.addstockfacture').val('')
+        parentdiv.find('.addstockfacture').val('')
         totals=parentdiv.find('.total')
-        totalbon=parentdiv.find('.totalbon')
+        totalbon=$('.totalbon')
+        console.log("here2")
         var totalSum = 0;
         totals.each(function() {
-            totalSum += parseFloat($(this).text());
+          totalSum += parseFloat($(this).text());
         });
-        
-        savetolocalstorage(item, totalSum, 'bondevi')
+        console.log(totalbon, totalSum)
+        console.log("here3")
+        savetolocalstorage(item, totalSum, 'bondevipos')
         totalbon.text(totalSum.toFixed(2))
         // $('.resultsholderbondevi').val('').trigger('change')
-        $('.resultsholderbondevi').select2('open')
 
         // let selected = $('.resultsholderbondevi').find(':selected')
         // selected.remove()
@@ -593,36 +504,31 @@
       //}end else
 
     })
-    //localStorage.removeItem('pdctsinbondevi')
-    //localStorage.setItem('pdctsinbondevi', '[]')
+    //localStorage.removeItem('pdctsinbondevipos')
+    //localStorage.setItem('pdctsinbondevipos', '[]')
 
     $(document).ready(function(){
       $('.clientselectbl').select2('open')
       // get products from localstorage
-      pdcts=JSON.parse(localStorage.getItem('bondevi')) || []
+      pdcts=JSON.parse(localStorage.getItem('bondevipos')) || []
       total=localStorage.getItem('totalbondevi') || 0
       parentdiv=$('.bondevibody')
-      for (let i=0; i<pdcts.length; i++){
-        item=pdcts[i]
-        let tr = `
-        <tr class="itemrow ${item.stock<=0? "text-danger":"" }" id=${item.id}>
-            <td style="padding: 2px 0; font-size: 13px;" class="ref" onclick="removelinebl(event, ${item.id})">${item.ref}</td>
-            <td style="padding: 2px 0; font-size: 13px;" class="name text-start">${item.name}</td>
-            <td style="paddingpx 0; font-size: 13px;" class="dp">${item.dp}</td>
-            <td style="padding: 2px 0; font-size: 13px;" class="stock">${item.stock}</td>
-            <td style="padding: 2px 0; font-size: 13px;" class="clientprice">${item.clientprice}</td>
-            <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate qty notemptylivraison" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevi', ${item.id})" name="qty" value="${item.qty}" style="height:23px; width:100%;"></td>
-            <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate price notemptylivraison" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevi', ${item.id})" name="price" value="${item.price}" step=0.01 style="height:23px; width:100%;"></td>
-            <td style="padding: 2px 0; font-size: 13px;"><input type="number" value="${item.remise}" class="calculate remise" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevi', ${item.id})" name="remise" style="height:23px; width:100%;"></td>
-            <td style="padding: 2px 0; font-size: 13px;" class="netprice">${item.netprice}</td>
-            <td style="padding: 2px 0; font-size: 13px;" class="total">${item.total}</td>
-            <input type="hidden" name="productid" value="${item.id}">
+      // for (let i=0; i<pdcts.length; i++){
+      //   item=pdcts[i]
+      //   let tr = `
+      //   <tr class="itemrow">
+      //       <td style="padding: 2px 0; font-size: 13px;" class="ref" onclick="removelinebl(event)">${item.ref}</td>
+      //       <td style="padding: 2px 0; font-size: 13px;" class="name text-start">${item.name}</td>
+      //       <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate qty notemptylivraison" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevipos')" name="qty" value="${item.qty}" style="height:23px; width:100%;"></td>
+      //       <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate price notemptylivraison" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevipos')" name="price" value="${item.price}" step=0.01 style="height:23px; width:100%;"></td>
+      //       <td style="padding: 2px 0; font-size: 13px;"><input type="number" value="${item.remise}" class="calculate remise" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevipos')" name="remise" style="height:23px; width:100%;"></td>
+      //       <td style="padding: 2px 0; font-size: 13px;" class="total">${item.total}</td>
 
-        </tr>
-        `
-        parentdiv.prepend(tr)
-      }
-      $('.totalbon').text(total)
+      //   </tr>
+      //   `
+      //   parentdiv.prepend(tr)
+      // }
+      // $('.totalbon').text(total)
       
       console.log(pdcts)
 
@@ -793,7 +699,7 @@
           console.log(data)
           console.log(products)
           $.ajax({
-              url: "{% url 'products:createdevi' %}",
+              url: "{% url 'products:createdevipos' %}",
               type: 'POST',
               data: {
                   'target': '{{target}}',
@@ -809,8 +715,8 @@
               success: function(data){
                 console.log('sent')
                   // remove list in localstorage
-                  localStorage.removeItem('pdctsinbondevi')
-                  localStorage.removeItem('bondevi')
+                  localStorage.removeItem('pdctsinbondevipos')
+                  localStorage.removeItem('bondevipos')
                   localStorage.removeItem('totalbondevi')
                   deletetab('addbondevi')
                   ajaxpage('addlistbondevi', 'list bl', '/products/listdevi?target={{target}}')
@@ -848,9 +754,9 @@
       //                     <option value="depot">Depot</option>
       //                 </select>
       //             </td>
-      //             <td><input type="number" class="form-control calculate qty" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevi', ${id})" name="qty"></td>
-      //             <td><input type="number" class="form-control calculate price" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevi', ${id})" name="price"></td>
-      //             <td><input type="number" class="form-control calculate remise" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevi', ${id})" name="remise"></td>
+      //             <td><input type="number" class="form-control calculate qty" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevipos', ${id})" name="qty"></td>
+      //             <td><input type="number" class="form-control calculate price" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevipos', ${id})" name="price"></td>
+      //             <td><input type="number" class="form-control calculate remise" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevipos', ${id})" name="remise"></td>
       //             <td class="total"></td>
       //             <input type="hidden" name="productid" value="${id}">
       //             <td><button class="btn btn-danger btn-sm" onclick="removefrombon(this)">X</button></td>
@@ -874,8 +780,8 @@
       //         <td>${name}</td>
       //         <td>${stock}</td>
 
-      //         <td><input type="number" class="form-control calculate qty" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevi', ${id})" name="qty"></td>
-      //         <td><input type="number" class="form-control calculate price" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevi', ${id})" name="price"></td>
+      //         <td><input type="number" class="form-control calculate qty" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevipos', ${id})" name="qty"></td>
+      //         <td><input type="number" class="form-control calculate price" onkeyup="calculate(event); updateinlocalstorage(event, 'bondevipos', ${id})" name="price"></td>
       //         <td class="total"></td>
       //         <td><button class="btn btn-danger btn-sm" onclick="removefrombon(this)">X</button></td>
       //     </tr>

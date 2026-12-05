@@ -917,6 +917,16 @@ def listdevi(request):
         'suppliersection':suppliersection
     }
     return render(request, 'listdevi.html', ctx)
+
+def listdevipos(request):
+    bons=Devi.objects.filter(ispos=True).order_by('-bon_no')[:50]
+    print('bons', bons)
+    ctx = {
+        "title":"Devis point de vente",
+        "bons":bons,
+        "target":"s"
+    }
+    return render(request, "listdevispos.html", ctx)
 @login_required(login_url='main:home')
 def bondevi(request):
     target=request.GET.get('target')
@@ -928,6 +938,14 @@ def bondevi(request):
         'target':target
     }
     return render(request, template, ctx)
+
+@login_required(login_url='main:home')
+def bondevipos(request):    
+    ctx={
+        'title':'Bon de Devi',
+        "target":"s"
+    }
+    return render(request, "bondevipos.html", ctx)
 def boncommand(request):
     target=request.GET.get('target')
     
@@ -1034,6 +1052,67 @@ def createdevi(request):
     return JsonResponse({
         "success":True
     })
+
+@login_required(login_url='main:home')
+def createdevipos(request):
+    year = timezone.now().strftime("%y")
+    latest_receipt = Devi.objects.filter(
+        bon_no__startswith=f'POS-DV{year}'
+    ).last()
+    if latest_receipt:
+        latest_receipt_no = int(latest_receipt.bon_no[-9:])
+        receipt_no = f"POS-DV{year}{latest_receipt_no + 1:09}"
+    else:
+        receipt_no = f"POS-DV{year}000000001"
+    clientid=request.POST.get('clientid')
+    products=request.POST.get('products')
+    totalbon=request.POST.get('totalbon')
+    orderid=request.POST.get('orderid', None)
+    # orderno
+    transport=request.POST.get('transport')
+    note=request.POST.get('note')
+    datebon=request.POST.get('datebon')
+    datebon=datetime.strptime(f'{datebon}', '%Y-%m-%d')
+    
+    # if orderid is not None:
+    #     cmnd=Order.objects.get(pk=orderid)
+    #     cmnd.isdelivered=True
+    #     cmnd.save()
+    # get the last bon no
+    
+    order=Devi.objects.create(
+        ispos=True,
+        client_id=clientid,
+        total=totalbon,
+        date=datebon,
+        bon_no=receipt_no,
+        note=note,
+        user=request.user
+    )
+    # if len(json.loads(products))>0:
+    with transaction.atomic():
+        DeviItem.objects.bulk_create([
+            DeviItem(
+                devi=order,
+                remise=i['remise'],
+                name=i['name'],
+                ref=i['ref'],
+                qty=i['qty'],
+                price=i['price'],
+                total=i['total'],
+                client_id=clientid,
+                date=datebon,
+            )
+            for i in json.loads(products)
+        ])
+
+
+    # increment it
+    return JsonResponse({
+        "success":True
+    })
+
+
 def createboncommand(request):
     target=request.POST.get('target')
     devid=request.POST.get('devid')

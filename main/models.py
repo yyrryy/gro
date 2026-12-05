@@ -1212,6 +1212,7 @@ class CommandItem(models.Model):
 
 # devi becom bonsorie, then bl
 class Devi(models.Model):
+    ispos=models.BooleanField(default=False)
     date = models.DateTimeField(default=datetime.datetime.now, blank=True, null=True)
     client=models.ForeignKey(Client, on_delete=models.SET_NULL, default=None, null=True, blank=True)
     total=models.FloatField(default=0.00)
@@ -1232,7 +1233,7 @@ class DeviItem(models.Model):
     product=models.ForeignKey(Produit, on_delete=models.CASCADE, default=None, null=True)
     remise=models.CharField(max_length=100, null=True, default=None)
     ref=models.CharField(max_length=100, null=True, default=None)
-    name=models.CharField(max_length=100, null=True, default=None)
+    name=models.TextField(null=True, default=None)
     qty=models.IntegerField()
     price=models.FloatField(default=0.00)
     total=models.FloatField(default=0.00)
