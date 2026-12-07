@@ -10733,12 +10733,15 @@ def makeitemsent(request):
         'error':'Mot de pass incorrect'
     })
 
-def updatedateavsupp(request):
+def updateavoirsupp(request):
     avoirid=request.GET.get('avoirsupid')
     date=request.GET.get('date')
+    avoir_no=request.GET.get('avoir_no')
+    print(date, avoir_no)
     datebon=datetime.strptime(date, '%Y-%m-%d')
     avoirsupp=Avoirsupplier.objects.get(pk=avoirid)
     avoirsupp.date=datebon
+    avoirsupp.no=avoir_no
     avoirsupp.save()
     print('>>>>', datebon, avoirsupp.date, avoirsupp.total)
     return JsonResponse({
@@ -11962,3 +11965,36 @@ def getetatsuppliers(request):
 
 def qrcodescanner(request):
     return render(request, 'qrcodescanner.html')
+
+
+def productdata(request):
+    id=request.GET.get('id')
+    product=Produit.objects.get(pk=id)
+    ctx={'product':product}
+    
+    return JsonResponse({
+        'html':render(request, 'productdata.html', ctx).content.decode('utf-8'),
+        'name':product.name,
+        # 'price':product.price,
+        # 'offre':product.offre,
+        # 'min':product.min,
+        # 'ref':product.ref,
+        # 'category':product.category.title,
+        # 'category_id':product.category.id,
+        # 'brand':product.brand,
+        # 'model':product.model,
+        # 'mark':product.mark.name,
+        # 'mark_id':product.mark.id,
+        # 'image':product.image.url,
+        # 'stocktotal':product.stocktotal,
+        # 'stock':product.stock,
+        # 'isoffer':product.isoffer,
+        # 'isnew':product.isnew,
+        # 'isactive':product.isactive,
+        # 'cars':product.cars,
+        # 'coderef':product.coderef,
+        # 'equivalent':product.equivalent,
+        # 'diametre':product.diametre,
+        'farahbuyprice':product.frbuyprice,
+        'orghbuyprice':product.buyprice
+    })

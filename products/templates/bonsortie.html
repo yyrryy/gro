@@ -245,15 +245,22 @@
         let addremise=$('input[name="addremise"]')
         let addqty=$('input[name="addqty"]')
         if (term.startsWith('fr-')){
+          $.get('/products/productdata', {'id':id, 'term':term}, function(data){
+            addprice.attr('min', data.farahbuyprice)
+          })
           addqty.attr('max', stocktotalfarah)
           $('.addrowbtn').attr('farah', 1)
         }else{
+          $.get('/products/productdata', {'id':id, 'term':term}, function(data){
+            addprice.attr('min', data.orghbuyprice)
+          })
           addqty.attr('max', stocktotalorgh)
           $('.addrowbtn').attr('farah', 0)
 
         }
         addname.val(`${ref} - ${name}`).attr('data', `${ref}§${name}§${dp}§${stocktotalfarah}§${stockfacturefarah}§${stocktotalorgh}§${stockfactureorgh}§${id}§${sellprice}§${remise}§${netprice}§${representprice}§${coutfarah}§${coutorgh}`)
         isfarah=term.startsWith('fr-')?1:0
+        minprice=addprice.attr('min')
         let bonachatbody = $('.bonsortiebody')
         let max=addqty.attr('max')
         var [ref, name, dp, stockfarah, stockfacturefarah, stockorgh, stockfactureorgh, id, sellprice, remise, netprice, representprice, coutfarah, coutorgh] = addname.attr('data').split('§');
@@ -284,7 +291,7 @@
             <td style="paddingpx 0; font-size: 13px;" class="dp">${dp} CM:${coutmoyen}</td>
             <td style="padding: 2px 0; font-size: 13px;" class="clientprice">0</td>
             <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate qty notemptylivraison" onkeyup="calculate(event); checkmax(event); updateinlocalstorage(event, 'bonsortie', ${id})" max=${max} name="qty" value="1" style="height:23px; width:100%;"></td>
-            <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate price notemptylivraison" onkeyup="calculate(event); updateinlocalstorage(event, 'bonsortie', ${id})" name="price" value="0" step=0.01 style="height:23px; width:100%;"></td>
+            <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate price notemptylivraison" onkeyup="calculate(event); updateinlocalstorage(event, 'bonsortie', ${id})" name="price" min="${minprice}" value="0" step=0.01 style="height:23px; width:100%;"></td>
             <td style="padding: 2px 0; font-size: 13px;"><input type="number" value="0" class="calculate remise" onkeyup="calculate(event); updateinlocalstorage(event, 'bonsortie', ${id})" name="remise" style="height:23px; width:100%;"></td>
             <td style="padding: 2px 0; font-size: 13px;" class="netprice">0</td>
             <td style="padding: 2px 0; font-size: 13px;" class="total">0</td>
@@ -463,6 +470,12 @@
           alertify.error('Veuillez remplir tous les champs')
           return
         }
+        console.log(parseFloat(addprice.val()), parseFloat(addprice.attr('min')))
+        minprice=parseFloat(addprice.attr('min'))
+        if (parseFloat(addprice.val())<=minprice){
+          alertify.error('Prix invalide')
+          return
+        }
         // if (addqty.val()<0 || addqty.val()>max){
         //   alertify.error('Qty invalid')
           
@@ -547,7 +560,7 @@
             <td style="paddingpx 0; font-size: 13px;" class="dp">${dp} CM:${coutmoyen}</td>
             <td style="padding: 2px 0; font-size: 13px;" class="clientprice">${priceclient}</td>
             <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate qty notemptylivraison" readonly onkeyup="calculate(event); checkmax(event); updateinlocalstorage(event, 'bonsortie', ${id})" max=${max} name="qty" value="${addqty.val()}" style="height:23px; width:100%;"></td>
-            <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate price notemptylivraison" onkeyup="calculate(event); updateinlocalstorage(event, 'bonsortie', ${id})" name="price" value="${addprice.val()}" step=0.01 style="height:23px; width:100%;"></td>
+            <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate price notemptylivraison" onkeyup="calculate(event); updateinlocalstorage(event, 'bonsortie', ${id})" name="price" value="${addprice.val()}" step=0.01 style="height:23px; width:100%;" min="${minprice}"></td>
             <td style="padding: 2px 0; font-size: 13px;"><input type="number" value="${addremise.val()}" class="calculate remise" onkeyup="calculate(event); updateinlocalstorage(event, 'bonsortie', ${id})" name="remise" style="height:23px; width:100%;"></td>
             <td style="padding: 2px 0; font-size: 13px;" class="netprice">${netprice}</td>
             <td style="padding: 2px 0; font-size: 13px;" class="total">${addtotal}</td>
@@ -561,6 +574,7 @@
           'id': id,
           'qty': addqty.val(),
           'max':max,
+          'minprice': minprice,
           'price': addprice.val(),
           'remise': addremise.val(),
           'total': addtotal,
@@ -729,6 +743,7 @@
       parentdiv=$('.bonsortiebody')
       for (let i=0; i<pdcts.length; i++){
         item=pdcts[i]
+        console.log('item', item, item.minprice)
         let tr = `
         <tr class="itemrow ${item.stock<=0? "text-danger":"" }" productid=${item.id} farah=${item.farah}>
             <td style="padding: 2px 0; font-size: 13px;" class="ref" onclick="removelinebl(event, ${item.id})">${item.ref}</td>
@@ -736,7 +751,7 @@
             <td style="paddingpx 0; font-size: 13px;" class="dp">${item.dp} CM:${item.coutmoyen}</td>
             <td style="padding: 2px 0; font-size: 13px;" class="clientprice">${item.clientprice}</td>
             <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate qty notemptylivraison" onkeyup="calculate(event); checkmax(event); updateinlocalstorage(event, 'bonsortie', ${item.id})" max=${item.max} name="qty" value="${item.qty}" style="height:23px; width:100%;"></td>
-            <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate price notemptylivraison" onkeyup="calculate(event); updateinlocalstorage(event, 'bonsortie', ${item.id})" name="price" value="${item.price}" step=0.01 style="height:23px; width:100%;"></td>
+            <td style="padding: 2px 0; font-size: 13px;"><input type="number" class="calculate price notemptylivraison" onkeyup="calculate(event); updateinlocalstorage(event, 'bonsortie', ${item.id})" name="price" min="${item.minprice}" value="${item.price}" step=0.01 style="height:23px; width:100%;"></td>
             <td style="padding: 2px 0; font-size: 13px;"><input type="number" value="${item.remise}" class="calculate remise" onkeyup="calculate(event); updateinlocalstorage(event, 'bonsortie', ${item.id})" name="remise" style="height:23px; width:100%;"></td>
             <td style="padding: 2px 0; font-size: 13px;" class="netprice">${item.netprice}</td>
             <td style="padding: 2px 0; font-size: 13px;" class="total">${item.total}</td>
@@ -780,12 +795,21 @@
           let addprice=$(this).parent().parent().find('input[name="addprice"]')
           let addremise=$(this).parent().parent().find('input[name="addremise"]')
           let addqty=$(this).parent().parent().find('input[name="addqty"]')
+          
           if (term.startsWith('fr-')){
+            console.log('farah product')
+            $.get('/products/productdata', {'id':id, 'term':term}, function(data){
+              addprice.attr('min', data.farahbuyprice)
+            })
             addqty.attr('max', stocktotalfarah)
             // add a sign to addrowbtn to use it when adding row #sfefr435
             // 1 means thsi product is a farah product
             $('.addrowbtn').attr('farah', 1)
           }else{
+            console.log('ggggg product')
+            $.get('/products/productdata', {'id':id, 'term':term}, function(data){
+              addprice.attr('min', data.orghbuyprice)
+            })
             addqty.attr('max', stocktotalorgh)
             $('.addrowbtn').attr('farah', 0)
 

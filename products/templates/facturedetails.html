@@ -36,12 +36,14 @@
   
   <div id="printfc{{facture.id}}" style="position:relative;">
     <div class="row">
+      {% if not facture.ispaid %}
       <div class="col-6">
         <select class="ms-2 updatefactureclient" style="width: 100%;">
         
         </select>
         <button class="btn btn-dark w-100" onclick="updatefactureclient()">Modifier client</button>
       </div>
+      {% endif %}
       <div class="col-6">
         <input type="date" class="ms-2 updatefacturedate form-control" value="{{facture.date|date:'Y-m-d'}}">
         

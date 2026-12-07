@@ -1,4 +1,5 @@
-<div class="d-flex justify-content-between mb-5" style="position: sticky;top: 0; background: white;z-index: 999;">
+<div class="row">
+  <div class="col-4 d-flex flex-column" style="position: sticky;top: 0; background: white;z-index: 999;">
   <button class="bi bi-arrow-left" onclick="ajaxpage('addrecevoir', '+Achat', '/products/listavoirsupplier?target={{target}}')">LIST AVOIR FOURNISSEUR</button>
   <button class="btn btn-success" onclick="Printavsuppoir('printavsupp{{avoir.id}}')">
     Telecharger
@@ -62,314 +63,326 @@
         </div>
   </div>
   {% endif %}
+  <div class="row mt-3 border p-2 rounded">
+      <input type="date" class="form-control avoir_date" value="{{avoir.date|date:'Y-m-d'}}">
+      <input type="text" name="" id="" class="form-control avoir_no" value="{{avoir.no}}">
+      <button class="btn bg-dark text-white" onclick="updateavoirsupp(event, '{{avoir.id}}')">
+        Modifier les donnes
+      </button>
+    </div>
   <!-- <div class="col-3 d-flex">
     <input class="form-control" type="date" value="{{avoir.date|date:'Y-m-d'}}">
-    <button class="btn btn-dark bi bi-check" onclick="updatedateavsupp(event, '{{avoir.id}}')"></button>
+    <button class="btn btn-dark bi bi-check" onclick="updateavoirsupp(event, '{{avoir.id}}')"></button>
   </div> -->
-</div>
-<div id="printavsupp{{avoir.id}}" style="position:relative;">
-  {% for i in orderitems %}
-  {% if forloop.counter == orderitems|length %}
-  <!-- last iteration -->
-  <div class="postion-relative p-2 avoir{{avoir.id}}holder p-3" style="min-height: 29.7cm;width: 21cm;">
+  </div>
+  <div class="col-8" id="printavsupp{{avoir.id}}" style="position:relative;">
+    
+    {% for i in orderitems %}
+    {% if forloop.counter == orderitems|length %}
+    <!-- last iteration -->
+    <div class="postion-relative p-2 avoir{{avoir.id}}holder p-3" style="min-height: 29.7cm;width: 21cm;">
 
 
-    <!-- avoir header -->
-    <div class="">
-      {% if not isfarah %}
-      <img src="/media/factureheader.jpg" style="width: 100%;" alt="" class="factureheader">
-      {% endif %}
-      <div class="d-flex justify-content-between">
-        <div style="border: 1px solid; padding: 5px; border-radius: 10px;">
-          Date: <strong>{{avoir.date|date:"d/m/Y"}}</strong><br>
-          Avoir N°:<strong>{{avoir.no}}</strong><br>
-        
-          page: {{forloop.counter}}/{{orderitems|length}}<br>
-        
-      </div>
-        <div style="width: 60%; border: 1px solid; padding: 5px; border-radius: 10px;">
-        
-          Code: <strong>
-            {{avoir.supplier.code}}
-          </strong>
-          
-          <br>
-          Fourn.: <strong>{{avoir.supplier.name.upper}}</strong><br>
-          ICE: <strong>
-             {% if avoir.supplier.ice %}{{avoir.supplier.ice}} {% endif %}
-          </strong><br>
-          Address: <strong>{{supplier.address}} {{avoir.supplier.city}}</strong><br>
-          Note: <strong>{{avoir.note.upper}}</strong>
-      </div>
-      
-      </div>
+      <!-- avoir header -->
+      <div class="">
+        {% if not isfarah %}
+        <img src="/media/factureheader.jpg" style="width: 100%;" alt="" class="factureheader">
+        {% endif %}
         <div class="d-flex justify-content-between">
+          <div style="border: 1px solid; padding: 5px; border-radius: 10px;">
+            Date: <strong>{{avoir.date|date:"d/m/Y"}}</strong><br>
+            Avoir N°:<strong>{{avoir.no}}</strong><br>
           
+            page: {{forloop.counter}}/{{orderitems|length}}<br>
           
         </div>
-
-
-    </div>
-
-    <!-- avoir items -->
-    <div class="orderitems mt-3 bg-white rounded p-2 position-relative">
-      <img width="1000em" class="bgbl" src="/media/logos/dd.png" style="
-          position: absolute !important;
-          right: 9.3em;
-          opacity: 0.1;
-          top: 5em;
-          visibility: hidden;
-          ">
-      <table class="table table-bordered avitems" style="font-size: 13px; border-color: black;">
-        <thead style="background: #c9c9c9;" class="text-center">
-          <tr>
-            <td style="width: 13%;">Ref</td>
-            <td>Designation</td>
-            <td style="width: 6%;">Qté</td>
-            <td style="width: 7%;">P.U</td>
-            <td style="width: 7%;">Remise1</td>
-            <td style="width: 7%;">Remise2</td>
-            <td style="width: 7%;">Remise3</td>
-            <td style="width: 7%;">Remise4</td>
-            <td style="width: 9%;">Mantant</td>
-          </tr>
-        </thead>
-        <tbody>
-                <tr>
-                    <td style="height: 170mm;">
-                      {% for v in i %}
-                      {{v.product.ref.upper}}
-                      <br>
-                      {% endfor %}
-                    </td>
-                    <td>
-                      {% for v in i %}
-                        {{v.product.name.upper|slice:"30"}}
-                        <br>
-                      {% endfor %}
-                  </td>
-                  <td class="text-center">
-                    {% for v in i %}
-                    {{v.qty}}
-                    <br>
-                    {% endfor %}
-                  </td>
-                  <td class="text-center">
-                    {% for v in i %}
-                    {{v.price|floatformat:2}}
-                    <br>
-                    {% endfor %}
-                  </td>
-                  <td class="text-center">
-                    {% for v in i %}
-                    {{v.remise1|floatformat:2}}
-                    <br>
-                    {% endfor %}
-                  </td>
-                  <td class="text-center">
-                    {% for v in i %}
-                    {{v.remise2|floatformat:2}}
-                    <br>
-                    {% endfor %}
-                  </td>
-                  <td class="text-center">
-                    {% for v in i %}
-                    {{v.remise3|floatformat:2}}
-                    <br>
-                    {% endfor %}
-                  </td>
-                  <td class="text-center">
-                    {% for v in i %}
-                    {{v.remise4|floatformat:2}}
-                    <br>
-                    {% endfor %}
-                  </td>
-                  <td class="text-center">
-                    {% for v in i %}
-                    {{v.total|floatformat:2}}
-                    <br>
-                    {% endfor %}
-                  </td>
-
-                </tr>
-        </tbody>
-
-      </table>
-
-      
-          <div class=" d-flex justify-content-between" style="border:1px solid black; padding: 2px;">
-            <div>Total</div>
-            <div style="font-size: 16px;">
-              <strong>
-                {{avoir.total|floatformat:2}}
-              </strong>
-            </div>
+          <div style="width: 60%; border: 1px solid; padding: 5px; border-radius: 10px;">
+          
+            Code: <strong>
+              {{avoir.supplier.code}}
+            </strong>
+            
+            <br>
+            Fourn.: <strong>{{avoir.supplier.name.upper}}</strong><br>
+            ICE: <strong>
+              {% if avoir.supplier.ice %}{{avoir.supplier.ice}} {% endif %}
+            </strong><br>
+            Address: <strong>{{supplier.address}} {{avoir.supplier.city}}</strong><br>
+            Note: <strong>{{avoir.note.upper}}</strong>
+        </div>
+        
+        </div>
+          <div class="d-flex justify-content-between">
+            
+            
           </div>
 
 
-        <!--<div class="text-center" style="font-size: 13px">
-
-          adress <br>
-          IF: 15251205 - Patente: 49815086 - CNSS: 5921079 - 001667720000027 <br>
-          Fixe: +212 500000000 - Tel: 06 0000
-        </div>-->
-    </div>
-    {% if not isfarah %}
-    <div class="text-center" style="font-size:11px; margin-top: 5px;">
-      <strong style="font-size: 14px;">
-        Siege: Lot Dounia II N°118 Bd. Rabia OULED TEIMA Code Postal 83350 Patente: 49901722 ICE: 002394334000087 RC: 6513 CNSS: 1858196 IF: 39498717 Email: orghpieceauto@gmail.com Fix: 0528521331
-      </strong>
-    </div>
-    {% endif %}
-  </div>
-  {% else %}
-  <div class="postion-relative p-2 avoir{{avoir.id}}holder p-3" style="min-height: 29.7cm;width: 21cm;">
-
-    <!-- avoir header -->
-    <div class="">
-      {% if not isfarah %}
-      <img src="/media/factureheader.jpg" style="width: 100%;" alt="" class="factureheader">
-      {% endif %}
-      <div class="d-flex justify-content-between">
-        <div style="border: 1px solid; padding: 5px; border-radius: 10px;">
-          Date: <strong>{{avoir.date|date:"d/m/Y"}}</strong><br>
-          Avoir N°:<strong>{{avoir.no}}</strong><br>
-        
-          page: {{forloop.counter}}/{{orderitems|length}}<br>
-        
       </div>
-        <div style="width: 60%; border: 1px solid; padding: 5px; border-radius: 10px;">
-        
-          Code: <strong>
-            {{avoir.supplier.code}}
-          </strong>
-          
-          <br>
-          Fourn.: <strong>{{avoir.supplier.name.upper}}</strong><br>
-          ICE: <strong>
-             {% if avoir.supplier.ice %}{{avoir.supplier.ice}} {% endif %}
-          </strong><br>
-          Address: <strong>{{supplier.address}} {{avoir.supplier.city}}</strong><br>
-          Note: <strong>{{avoir.note.upper}}</strong>
-      </div>
-      
-      </div>
-        <div class="d-flex justify-content-between">
-          
-          
-        </div>
 
-
-    </div>
-
-    <!-- avoir items -->
-    <div class="orderitems mt-3 bg-white rounded p-2 position-relative">
-      <img width="1000em" class="bgbl" src="/media/logos/dd.png" style="
-          position: absolute !important;
-          right: 9.3em;
-          opacity: 0.1;
-          top: 5em;
-          visibility: hidden;
-          ">
-      <table class="table table-bordered avitems" style="font-size: 13px; border-color: black;">
-        <thead style="background: #c9c9c9;" class="text-center">
-          <tr>
-            <td style="width: 13%;">Ref</td>
-            <td>Designation</td>
-            <td style="width: 6%;">Qté</td>
-            <td style="width: 7%;">P.U</td>
-            <td style="width: 7%;">Remise1</td>
-            <td style="width: 7%;">Remise2</td>
-            <td style="width: 7%;">Remise3</td>
-            <td style="width: 7%;">Remise4</td>
-            <td style="width: 9%;">Mantant</td>
-          </tr>
-        </thead>
-        <tbody>
-                <tr>
-                    <td style="height: 170mm;">
+      <!-- avoir items -->
+      <div class="orderitems mt-3 bg-white rounded p-2 position-relative">
+        <img width="1000em" class="bgbl" src="/media/logos/dd.png" style="
+            position: absolute !important;
+            right: 9.3em;
+            opacity: 0.1;
+            top: 5em;
+            visibility: hidden;
+            ">
+        <table class="table table-bordered avitems" style="font-size: 13px; border-color: black;">
+          <thead style="background: #c9c9c9;" class="text-center">
+            <tr>
+              <td style="width: 13%;">Ref</td>
+              <td>Designation</td>
+              <td style="width: 6%;">Qté</td>
+              <td style="width: 7%;">P.U</td>
+              <td style="width: 7%;">Remise1</td>
+              <td style="width: 7%;">Remise2</td>
+              <td style="width: 7%;">Remise3</td>
+              <td style="width: 7%;">Remise4</td>
+              <td style="width: 9%;">Mantant</td>
+            </tr>
+          </thead>
+          <tbody>
+                  <tr>
+                      <td style="height: 170mm;">
+                        {% for v in i %}
+                        {{v.product.ref.upper}}
+                        <br>
+                        {% endfor %}
+                      </td>
+                      <td>
+                        {% for v in i %}
+                          {{v.product.name.upper|slice:"30"}}
+                          <br>
+                        {% endfor %}
+                    </td>
+                    <td class="text-center">
                       {% for v in i %}
-                      {{v.product.ref.upper}}
+                      {{v.qty}}
                       <br>
                       {% endfor %}
                     </td>
-                    <td>
+                    <td class="text-center">
                       {% for v in i %}
-                        {{v.product.name.upper|slice:"30"}}
-                        <br>
+                      {{v.price|floatformat:2}}
+                      <br>
                       {% endfor %}
-                  </td>
-                  <td class="text-center">
-                    {% for v in i %}
-                    {{v.qty}}
-                    <br>
-                    {% endfor %}
-                  </td>
-                  <td class="text-center">
-                    {% for v in i %}
-                    {{v.price|floatformat:2}}
-                    <br>
-                    {% endfor %}
-                  </td>
-                  <td class="text-center">
-                    {% for v in i %}
-                    {{v.remise1|floatformat:2}}
-                    <br>
-                    {% endfor %}
-                  </td>
-                  <td class="text-center">
-                    {% for v in i %}
-                    {{v.remise2|floatformat:2}}
-                    <br>
-                    {% endfor %}
-                  </td>
-                  <td class="text-center">
-                    {% for v in i %}
-                    {{v.remise3|floatformat:2}}
-                    <br>
-                    {% endfor %}
-                  </td>
-                  <td class="text-center">
-                    {% for v in i %}
-                    {{v.remise4|floatformat:2}}
-                    <br>
-                    {% endfor %}
-                  </td>
-                  <td class="text-center">
-                    {% for v in i %}
-                    {{v.total|floatformat:2}}
-                    <br>
-                    {% endfor %}
-                  </td>
+                    </td>
+                    <td class="text-center">
+                      {% for v in i %}
+                      {{v.remise1|floatformat:2}}
+                      <br>
+                      {% endfor %}
+                    </td>
+                    <td class="text-center">
+                      {% for v in i %}
+                      {{v.remise2|floatformat:2}}
+                      <br>
+                      {% endfor %}
+                    </td>
+                    <td class="text-center">
+                      {% for v in i %}
+                      {{v.remise3|floatformat:2}}
+                      <br>
+                      {% endfor %}
+                    </td>
+                    <td class="text-center">
+                      {% for v in i %}
+                      {{v.remise4|floatformat:2}}
+                      <br>
+                      {% endfor %}
+                    </td>
+                    <td class="text-center">
+                      {% for v in i %}
+                      {{v.total|floatformat:2}}
+                      <br>
+                      {% endfor %}
+                    </td>
 
-                </tr>
-        </tbody>
+                  </tr>
+          </tbody>
 
-      </table>
+        </table>
+
+        
+            <div class=" d-flex justify-content-between" style="border:1px solid black; padding: 2px;">
+              <div>Total</div>
+              <div style="font-size: 16px;">
+                <strong>
+                  {{avoir.total|floatformat:2}}
+                </strong>
+              </div>
+            </div>
+
+
+          <!--<div class="text-center" style="font-size: 13px">
+
+            adress <br>
+            IF: 15251205 - Patente: 49815086 - CNSS: 5921079 - 001667720000027 <br>
+            Fixe: +212 500000000 - Tel: 06 0000
+          </div>-->
+      </div>
+      {% if not isfarah %}
+      <div class="text-center" style="font-size:11px; margin-top: 5px;">
+        <strong style="font-size: 14px;">
+          Siege: Lot Dounia II N°118 Bd. Rabia OULED TEIMA Code Postal 83350 Patente: 49901722 ICE: 002394334000087 RC: 6513 CNSS: 1858196 IF: 39498717 Email: orghpieceauto@gmail.com Fix: 0528521331
+        </strong>
+      </div>
+      {% endif %}
     </div>
+    {% else %}
+    <div class="postion-relative p-2 avoir{{avoir.id}}holder p-3" style="min-height: 29.7cm;width: 21cm;">
 
-    <!-- avoir footer -->
+      <!-- avoir header -->
+      <div class="">
+        {% if not isfarah %}
+        <img src="/media/factureheader.jpg" style="width: 100%;" alt="" class="factureheader">
+        {% endif %}
+        <div class="d-flex justify-content-between">
+          <div style="border: 1px solid; padding: 5px; border-radius: 10px;">
+            Date: <strong>{{avoir.date|date:"d/m/Y"}}</strong><br>
+            Avoir N°:<strong>{{avoir.no}}</strong><br>
+          
+            page: {{forloop.counter}}/{{orderitems|length}}<br>
+          
+        </div>
+          <div style="width: 60%; border: 1px solid; padding: 5px; border-radius: 10px;">
+          
+            Code: <strong>
+              {{avoir.supplier.code}}
+            </strong>
+            
+            <br>
+            Fourn.: <strong>{{avoir.supplier.name.upper}}</strong><br>
+            ICE: <strong>
+              {% if avoir.supplier.ice %}{{avoir.supplier.ice}} {% endif %}
+            </strong><br>
+            Address: <strong>{{supplier.address}} {{avoir.supplier.city}}</strong><br>
+            Note: <strong>{{avoir.note.upper}}</strong>
+        </div>
+        
+        </div>
+          <div class="d-flex justify-content-between">
+            
+            
+          </div>
 
-    <!--<div class="text-center" style="font-size: 13px">
 
-          adress <br>
-          IF: 15251205 - Patente: 49815086 - CNSS: 5921079 - 001667720000027 <br>
-          Fixe: +212 500000000 - Tel: 06 0000
-        </div>-->
+      </div>
+
+      <!-- avoir items -->
+      <div class="orderitems mt-3 bg-white rounded p-2 position-relative">
+        <img width="1000em" class="bgbl" src="/media/logos/dd.png" style="
+            position: absolute !important;
+            right: 9.3em;
+            opacity: 0.1;
+            top: 5em;
+            visibility: hidden;
+            ">
+        <table class="table table-bordered avitems" style="font-size: 13px; border-color: black;">
+          <thead style="background: #c9c9c9;" class="text-center">
+            <tr>
+              <td style="width: 13%;">Ref</td>
+              <td>Designation</td>
+              <td style="width: 6%;">Qté</td>
+              <td style="width: 7%;">P.U</td>
+              <td style="width: 7%;">Remise1</td>
+              <td style="width: 7%;">Remise2</td>
+              <td style="width: 7%;">Remise3</td>
+              <td style="width: 7%;">Remise4</td>
+              <td style="width: 9%;">Mantant</td>
+            </tr>
+          </thead>
+          <tbody>
+                  <tr>
+                      <td style="height: 170mm;">
+                        {% for v in i %}
+                        {{v.product.ref.upper}}
+                        <br>
+                        {% endfor %}
+                      </td>
+                      <td>
+                        {% for v in i %}
+                          {{v.product.name.upper|slice:"30"}}
+                          <br>
+                        {% endfor %}
+                    </td>
+                    <td class="text-center">
+                      {% for v in i %}
+                      {{v.qty}}
+                      <br>
+                      {% endfor %}
+                    </td>
+                    <td class="text-center">
+                      {% for v in i %}
+                      {{v.price|floatformat:2}}
+                      <br>
+                      {% endfor %}
+                    </td>
+                    <td class="text-center">
+                      {% for v in i %}
+                      {{v.remise1|floatformat:2}}
+                      <br>
+                      {% endfor %}
+                    </td>
+                    <td class="text-center">
+                      {% for v in i %}
+                      {{v.remise2|floatformat:2}}
+                      <br>
+                      {% endfor %}
+                    </td>
+                    <td class="text-center">
+                      {% for v in i %}
+                      {{v.remise3|floatformat:2}}
+                      <br>
+                      {% endfor %}
+                    </td>
+                    <td class="text-center">
+                      {% for v in i %}
+                      {{v.remise4|floatformat:2}}
+                      <br>
+                      {% endfor %}
+                    </td>
+                    <td class="text-center">
+                      {% for v in i %}
+                      {{v.total|floatformat:2}}
+                      <br>
+                      {% endfor %}
+                    </td>
+
+                  </tr>
+          </tbody>
+
+        </table>
+      </div>
+
+      <!-- avoir footer -->
+
+      <!--<div class="text-center" style="font-size: 13px">
+
+            adress <br>
+            IF: 15251205 - Patente: 49815086 - CNSS: 5921079 - 001667720000027 <br>
+            Fixe: +212 500000000 - Tel: 06 0000
+          </div>-->
+
+    </div>
+    {% endif %}
+    {% endfor %}
 
   </div>
-  {% endif %}
-  {% endfor %}
-
 </div>
 
 
 <script>
-  function updatedateavsupp(event, avoirid){
-    date=$(event.target).parent().find('input').val()
-    $.get('/products/updatedateavsupp', {
+  function updateavoirsupp(event, avoirid){
+    date=$(event.target).parent().find('.avoir_date').val()
+    avoir_no=$(event.target).parent().find('.avoir_no').val()
+
+    $.get('/products/updateavoirsupp', {
         'avoirsupid':avoirid,
-        'date':date
+        'date':date,
+        'avoir_no':avoir_no
       }, (data)=>{
       updatetab('avoirsupp{{avoir.id}}', '/products/avoirsuppdetails/{{avoir.id}}')
     })

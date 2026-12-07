@@ -2635,13 +2635,18 @@ a .uil {
         // })
       }
       const calculate=(e)=>{
-        console.log('calculate')
         let target = $(e.target)
         parentdiv=target.parent().parent().parent().parent().parent()
-        console.log('parentdiv in calculate',parentdiv)
         let tr = target.parent().parent()
         let qty = tr.find('.qty').val()
         let price = tr.find('.price').val()
+        minprice=tr.find('.price').attr('min')
+        console.log('minprice', minprice, price)
+        if (parseFloat(price)<=parseFloat(minprice)){
+          alertify.error('Prix inferieur au prix min')
+          tr.find('.price').val(minprice)
+          price=minprice
+        }
         let remise = tr.find('.remise').val()
         // net price will be prix achat
         let netprice=price-(price*remise/100)
