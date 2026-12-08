@@ -11998,3 +11998,6 @@ def productdata(request):
         'farahbuyprice':product.frbuyprice,
         'orghbuyprice':product.buyprice
     })
+
+def permissionspage(request):
+    return render(request, 'permissionspage.html', {'title':'Permissions'})
