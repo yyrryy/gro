@@ -1,11 +1,15 @@
 from django.shortcuts import render, redirect
 from main.models import Produit, Mark, Category, Supplier, Stockin, Itemsbysupplier, Client, Represent, Order, Orderitem, Clientprices, Bonlivraison, Facture, Outfacture, Livraisonitem, PaymentClientbl, PaymentClientfc,  PaymentSupplier, Bonsregle, Returnedsupplier, Avoirclient, Returned, Avoirsupplier, Orderitem, Carlogos, Ordersnotif, Connectedusers, Promotion, UserSession, Refstats, Notavailable, Cart, Wich, Devi, Notification, Modifierstock, Command, Notesrepresentant, Achathistory, Excelecheances, Bonsortie, Devisupplier, Commandsupplier, Avanceclient, Avancesupplier, Factureachat, Outfactureachat, Sortieitem, Caisse, Bank, DeviItem, CommandItem, CommandItemsupplier
 from django.contrib.auth import logout
-from django.http import JsonResponse, HttpResponse
+from django.http import JsonResponse, HttpResponse, HttpResponseBadRequest, HttpResponseForbidden, HttpResponseNotAllowed, HttpResponseRedirect
+from django.shortcuts import get_object_or_404
+from django.urls import get_resolver, reverse
+from django.urls.resolvers import URLPattern, URLResolver
 import openpyxl
 import qrcode
 # import Count
 from django.contrib.auth.models import User
+from main.models import UserViewAccess
 from django.db.models import Count, F, Sum, Q, BooleanField, Case, When, Value
 from django.contrib.sessions.models import Session
 from functools import wraps
@@ -28,9 +32,6 @@ import uuid
 from django.contrib.auth.decorators import permission_required
 today = timezone.now().date()
 thisyear=timezone.now().year
-
-
-
 def isadmin(user):
     if not user.groups.filter(name='admin').exists():
         redirect('main:logoutuser')
@@ -2688,8 +2689,6 @@ def modifieravoirsupp(request):
 
 
 def modifierfacture(request, id):
-    if request.user.username == "employee" and not request.user.has_perm('main.view_avanceclient'):
-        return render(request, 'nopermission.html')
     facture=Facture.objects.get(pk=id)
     items=Outfacture.objects.filter(facture=facture)
     try:
@@ -4445,8 +4444,6 @@ def modifierbonachat(request, id):
 
 
 def modifierfactureachat(request):
-    if request.user.username == "employee" and not request.user.has_perm('main.view_avanceclient'):
-        return render(request, 'nopermission.html')
     target=request.GET.get('target')
     id=request.GET.get('id')
     print('>>', target)
@@ -5678,8 +5675,6 @@ def getclientfactureprice(request):
 
 
 def updatereglebons(request):
-    if request.user.username == "employee" and not request.user.has_perm('main.view_avanceclient'):
-        return render(request, 'nopermission.html')
     reglementid=request.GET.get('reglementid')
     mantant=request.GET.get('mantant')
     mode=request.GET.get('mode')
@@ -5729,8 +5724,6 @@ def updatereglebons(request):
     # substract the old total from client soldbl
 
 def updateavanceclient(request):
-    if request.user.username == "employee" and not request.user.has_perm('main.view_avanceclient'):
-        return render(request, 'nopermission.html')
     avanceid=request.GET.get('avanceid')
     mantant=request.GET.get('mantant')
     mode=request.GET.get('mode')
@@ -5761,8 +5754,6 @@ def updateavanceclient(request):
     })
 
 def updatereglesupp(request):
-    if request.user.username == "employee" and not request.user.has_perm('main.view_avanceclient'):
-        return render(request, 'nopermission.html')
     reglementid=request.GET.get('reglementid')
     mantant=request.GET.get('mantant')
     mode=request.GET.get('mode')
@@ -11995,9 +11986,243 @@ def productdata(request):
         # 'coderef':product.coderef,
         # 'equivalent':product.equivalent,
         # 'diametre':product.diametre,
-        'farahbuyprice':product.frbuyprice,
-        'orghbuyprice':product.buyprice
+        'farahbuyprice':product.frnetbuyprice,
+        'orghbuyprice':product.netbuyprice
     })
 
+_ROUTE_DESCRIPTION_TERMS = {
+    'get': 'consulter',
+    'add': 'ajouter',
+    'create': 'créer',
+    'update': 'modifier',
+    'modify': 'modifier',
+    'modifier': 'modifier',
+    'delete': 'supprimer',
+    'remove': 'retirer',
+    'search': 'rechercher',
+    'filter': 'filtrer',
+    'check': 'vérifier',
+    'view': 'afficher',
+    'show': 'afficher',
+    'list': 'lister',
+    'generate': 'générer',
+    'generer': 'générer',
+    'validate': 'valider',
+    'valider': 'valider',
+    'pay': 'payer',
+    'cancel': 'annuler',
+    'print': 'imprimer',
+    'export': 'exporter',
+    'download': 'télécharger',
+    'save': 'enregistrer',
+    'send': 'envoyer',
+    'allow': 'autoriser',
+    'activate': 'activer',
+    'activer': 'activer',
+    'desactiver': 'désactiver',
+    'load': 'charger',
+    'set': 'définir',
+    'release': 'libérer',
+    'restore': 'restaurer',
+    'replace': 'remplacer',
+    'change': 'changer',
+    'receive': 'recevoir',
+    'recevoir': 'recevoir',
+    'transfer': 'transférer',
+    'transfert': 'transférer',
+    'make': 'créer',
+    'admin': 'administration',
+    'dashboard': 'tableau de bord',
+    'dash': 'tableau de bord',
+    'page': 'page',
+    'data': 'données',
+    'product': 'produit',
+    'products': 'produits',
+    'pdct': 'produit',
+    'pdcts': 'produits',
+    'client': 'client',
+    'clients': 'clients',
+    'supplier': 'fournisseur',
+    'suppliers': 'fournisseurs',
+    'supp': 'fournisseur',
+    'category': 'catégorie',
+    'categories': 'catégories',
+    'marque': 'marque',
+    'mark': 'marque',
+    'bon': 'bon de',
+    'bons': 'bons de',
+    'livraison': 'livraison',
+    'sortie': 'sortie',
+    'achat': 'achat',
+    'commande': 'commande',
+    'command': 'commande',
+    'facture': 'facture',
+    'factures': 'factures',
+    'fc': 'facture',
+    'bl': 'livraison',
+    'devi': 'devis',
+    'devis': 'devis',
+    'avoir': 'avoir',
+    'reglement': 'règlement',
+    'reglements': 'règlements',
+    'regl': 'règlement',
+    'avance': 'avance',
+    'stock': 'stock',
+    'price': 'prix',
+    'prix': 'prix',
+    'date': 'date',
+    'excel': 'Excel',
+    'journal': 'journal',
+    'report': 'rapport',
+    'etat': 'état',
+    'situation': 'situation',
+    'detail': 'détail',
+    'details': 'détails',
+    'searchfor': 'rechercher',
+    'for': 'pour',
+    'by': 'par',
+    'all': 'tous',
+    'one': 'un',
+    'multiple': 'multiples',
+    'username': 'nom utilisateur',
+    'user': 'utilisateur',
+    'payment': 'paiement',
+    'paid': 'payé',
+    'not': 'non',
+    'new': 'nouveau',
+    'old': 'ancien',
+    'bulk': 'en lot',
+    'bank': 'banque',
+    'caisse': 'caisse',
+    'barcode': 'code-barres',
+    'inventory': 'inventaire',
+    'inventaire': 'inventaire',
+    'note': 'note',
+    'transport': 'transport',
+    'rep': 'représentant',
+    'reps': 'représentants',
+    'code': 'code',
+    'ref': 'référence',
+    'notification': 'notification',
+    'notifications': 'notifications',
+    'delivered': 'livré',
+    'valid': 'validé',
+    'invalid': 'invalide',
+}
+_ROUTE_DESCRIPTION_TOKENS = tuple(
+    sorted(_ROUTE_DESCRIPTION_TERMS, key=len, reverse=True)
+)
+
+
+def _route_description(name):
+    remaining = name.lower()
+    words = []
+    while remaining:
+        token = next(
+            (token for token in _ROUTE_DESCRIPTION_TOKENS if remaining.startswith(token)),
+            None,
+        )
+        if token:
+            words.append(_ROUTE_DESCRIPTION_TERMS[token])
+            remaining = remaining[len(token):]
+            continue
+
+        next_token = min(
+            (remaining.find(token) for token in _ROUTE_DESCRIPTION_TOKENS if token in remaining),
+            default=len(remaining),
+        )
+        words.append(remaining[:next_token])
+        remaining = remaining[next_token:]
+
+    return ' '.join(words).capitalize()
+
+
+def _named_view_routes(patterns, prefix='', namespaces=()):
+    routes = []
+    for pattern in patterns:
+        route = f'{prefix}{pattern.pattern}'
+        if isinstance(pattern, URLResolver):
+            child_namespaces = namespaces + ((pattern.namespace,) if pattern.namespace else ())
+            routes.extend(_named_view_routes(pattern.url_patterns, route, child_namespaces))
+        elif isinstance(pattern, URLPattern) and pattern.name:
+            view_name = ':'.join(namespaces + (pattern.name,))
+            routes.append({
+                'name': view_name,
+                'path': f'/{route}',
+                'description': getattr(
+                    pattern,
+                    'description',
+                    _route_description(pattern.name),
+                ),
+            })
+    return routes
+
+
+@login_required(login_url='main:home')
 def permissionspage(request):
-    return render(request, 'permissionspage.html', {'title':'Permissions'})
+    if not request.user.is_superuser:
+        return HttpResponseForbidden()
+    if request.method != 'GET':
+        return HttpResponseNotAllowed(['GET'])
+
+    users = User.objects.filter(is_active=True, is_superuser=False).order_by('username')
+    selected_user_id = request.GET.get('user_id')
+    selected_user = get_object_or_404(users, pk=selected_user_id) if selected_user_id else users.first()
+    view_routes = [
+        view for view in _named_view_routes(get_resolver().url_patterns)
+        if view['name'].partition(':')[0] == 'products'
+    ]
+    view_routes.sort(key=lambda view: (view['name'].partition(':')[0], view['name']))
+    access = (
+        UserViewAccess.objects.filter(user=selected_user).first()
+        if selected_user is not None else None
+    )
+    selected_views = set(access.allowed_views) if access else set()
+    view_groups = [
+        {'namespace': namespace, 'views': list(group)}
+        for namespace, group in groupby(
+            view_routes,
+            key=lambda view: view['name'].partition(':')[0],
+        )
+    ]
+
+    return render(request, 'permissionspage.html', {
+        'title': 'Gestion des accès',
+        'users': users,
+        'selected_user': selected_user,
+        'selected_views': selected_views,
+        'view_groups': view_groups,
+        'saved': request.GET.get('saved') == '1',
+    })
+
+
+@login_required(login_url='main:home')
+def savepermissions(request):
+    if not request.user.is_superuser:
+        return HttpResponseForbidden()
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+
+    users = User.objects.filter(is_active=True, is_superuser=False)
+    user_id = request.POST.get('user_id')
+    if not user_id:
+        return HttpResponseBadRequest('Veuillez sélectionner un utilisateur avant d’enregistrer les accès.')
+    selected_user = get_object_or_404(users, pk=user_id)
+
+    valid_views = {
+        view['name']
+        for view in _named_view_routes(get_resolver().url_patterns)
+        if view['name'].partition(':')[0] == 'products'
+    }
+    selected_views = set(request.POST.getlist('views'))
+    if not selected_views.issubset(valid_views):
+        return HttpResponseBadRequest('Sélection de vues invalide.')
+
+    UserViewAccess.objects.update_or_create(
+        user=selected_user,
+        defaults={'allowed_views': sorted(selected_views)},
+    )
+
+    return HttpResponseRedirect(
+        f"{reverse('products:permissionspage')}?user_id={selected_user.pk}&saved=1"
+    )

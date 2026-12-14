@@ -8,6 +8,8 @@ import uuid
 import json
 from django.db.models import Count, F, Sum, Q
 import re
+from django.conf import settings
+
 # Create your models here.
 
 class Category(models.Model):
@@ -1469,4 +1471,11 @@ class Config(models.Model):
     caisseorgh=models.FloatField(default=0.00)
     bankfarah=models.FloatField(default=0.00)
     bankorgh=models.FloatField(default=0.00)
-    
+
+class UserViewAccess(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='view_access',
+    )
+    allowed_views = models.JSONField(default=list)

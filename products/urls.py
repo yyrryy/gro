@@ -2,6 +2,13 @@ from django.urls import path, include
 from . import checkviews
 from . import views
 
+
+def path_with_description(route, view, *, description, **kwargs):
+    url_pattern = path(route, view, **kwargs)
+    url_pattern.description = description
+    return url_pattern
+
+
 urlpatterns = [
     # login to admin path
     path('admindash', views.admindash, name='admindash'),
@@ -212,7 +219,7 @@ urlpatterns = [
     path('searchforjachfc', views.searchforjachfc, name='searchforjachfc'),
     path('yeardatajachfc', views.yeardatajachfc, name='yeardatajachfc'),
     path('updaterepdata', views.updaterepdata, name='updaterepdata'),
-    path('adminpage', views.adminpage, name='adminpage'),
+    path_with_description('adminpage', views.adminpage, name='adminpage', description='Page d\'administration'),
     path('makebondelivered', views.makebondelivered, name='makebondelivered'),
     path('getitemsforlistbl', views.getitemsforlistbl, name='getitemsforlistbl'),
     path('refspage', views.refspage, name='refspage'),
@@ -336,6 +343,7 @@ urlpatterns = [
     path('bondevipos', checkviews.bondevipos, name='bondevipos'),
     path('productdata', views.productdata, name='productdata'),
     path('permissionspage', views.permissionspage, name='permissionspage'),
+    path('savepermissions', views.savepermissions, name='savepermissions'),
     # path('makebondelivered', views.makebondelivered, name='makebondelivered'),
     # path('makebondelivered', views.makebondelivered, name='makebondelivered'),
     # path('makebondelivered', views.makebondelivered, name='makebondelivered'),
