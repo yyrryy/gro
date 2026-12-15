@@ -1,22 +1,43 @@
 import os
+import socket
 from threading import Thread
 from time import sleep
-import subprocess
-import sys
-HOST = "192.168.1.8"
+
+HOST = "0.0.0.0"
 PORT = 80
+
+
+def get_local_ip():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
+        except OSError:
+            return "127.0.0.1"
+
+
 def runserver():
-    os.system('python manage.py runserver 192.168.1.8:80')
+    os.system(
+        f'python manage.py runserver {HOST}:{PORT} --noreload'
+    )
 
-def lunchchrome():
-    # ensure the django server is up and running
-    sleep(2)
-    # get ipv4 address
-    os.system('start chrome http://192.168.1.8:80')
-t1=Thread(target=runserver)
 
-t2=Thread(target=lunchchrome)
+def launchchrome():
+    sleep(3)
+
+    ip = get_local_ip()
+    url = f"http://{ip}:{PORT}"
+
+    print(f"Application URL: {url}")
+
+    os.system(f'start chrome "{url}"')
+
+
+t1 = Thread(target=runserver)
+t2 = Thread(target=launchchrome)
 
 t1.start()
-sleep(2)
 t2.start()
+
+t1.join()
+t2.join()
