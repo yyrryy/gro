@@ -22,7 +22,7 @@ urlpatterns = [
     path('categories/products/<int:id>', views.productscategories, name='productscategories'),
     path('marques/products/<int:id>', views.productsmarks),
     path('login', views.loginpage, name='loginpage'),
-    path('system', views.system, name='system'),
+    # path('system', views.system, name='system'),
     path('catalog', views.catalog, name='catalog'),
     path('salsemanorders/<str:str_id>', views.salsemanorders, name='salsemanorders'),
     path('logoutuser', views.logoutuser, name='logoutuser'),

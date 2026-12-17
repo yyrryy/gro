@@ -318,7 +318,7 @@ def home(request):
     }
     if request.user.groups.all():
         if request.user.groups.first().name=='admin':
-            return redirect('main:system')
+            return redirect('products:system')
     # print(request.user)
     # print(request.user.groups.first())
     # if request.user.groups.first():
@@ -344,7 +344,7 @@ def profile(request):
 
 def loginpage(request):
     print('groups', request.user.groups.all())
-    print('>>>>>>>>>>>',request.user)
+    print('>>>>>>>>>>> login page')
     if request.user.groups.all():
         if (request.user.groups.first().name=='salsemen'):
             usersession = UserSession.objects.filter(user=request.user).first()
@@ -363,7 +363,7 @@ def loginpage(request):
         if (request.user.groups.first().name=='accounting'):
             return redirect('main:orders')
         # if (request.user.groups.first().name=='admin'):
-        #     return redirect('main:system')
+        #     return redirect('products:system')
         if (request.user.groups.first().name=='clients'):
             # print('user logied in')
             # usersession = UserSession.objects.filter(user=request.user).first()
@@ -443,7 +443,7 @@ def loginuser(request):
             return redirect('main:orders')
         # elif group == 'admin':
         #     login(request, user)
-        #     return redirect('main:system')
+        #     return redirect('products:system')
     else:
         return redirect('main:login')
 
@@ -858,25 +858,6 @@ def productsmarks(request, id):
          'newproducts':newproducts}
     return render(request, 'markspdcts.html', ctx)
 
-@user_passes_test(isadmin, login_url='main:loginpage')
-@login_required(login_url='main:loginpage')
-def system(request):
-    if not Config.objects.exists():
-        Config.objects.create()
-    ctx={
-        'title':'Dashboard',
-        # 'orders':Order.objects.filter(date__date=datetime.date.today()).count(),
-        # 'products':Produit.objects.all().count(),
-        # 'productthismonth':Orderitem.objects.filter(order__date__month=datetime.date.today().month).order_by('-qty')[:20],
-        # 'alerts':Produit.objects.filter(stocktotal__lte=F('minstock')).count(),
-        # 'blnotpaid':Bonlivraison.objects.filter(ispaid=False).count(),
-        # 'boncommand':Order.objects.filter(isdelivered=False).count(),
-        # 'soldtotal':round(Client.objects.aggregate(Sum('soldtotal'))['soldtotal__sum'] or 0, 2),
-
-
-
-    }
-    return render(request, 'dashboard.html', ctx)
 
 #@user_passes_test(tocatalog, login_url='main:loginpage')
 #@login_required(login_url='main:loginpage')
@@ -1326,11 +1307,11 @@ def b3921b(request):
             group=user.groups.all().first().name
             if group == 'admin':
                 login(request, user)
-                return redirect('main:system')
+                return redirect('products:system')
     if request.user.groups.all():
         group=request.user.groups.all().first().name
         if group == 'admin':
-            return redirect('main:system')
+            return redirect('products:system')
     return render(request, 'admindash.html')
 # ssl validation
 def validation(request):

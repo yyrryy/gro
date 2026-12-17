@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect
-from main.models import Produit, Mark, Category, Supplier, Stockin, Itemsbysupplier, Client, Represent, Order, Orderitem, Clientprices, Bonlivraison, Facture, Outfacture, Livraisonitem, PaymentClientbl, PaymentClientfc,  PaymentSupplier, Bonsregle, Returnedsupplier, Avoirclient, Returned, Avoirsupplier, Orderitem, Carlogos, Ordersnotif, Connectedusers, Promotion, UserSession, Refstats, Notavailable, Cart, Wich, Devi, Notification, Modifierstock, Command, Notesrepresentant, Achathistory, Excelecheances, Bonsortie, Devisupplier, Commandsupplier, Avanceclient, Avancesupplier, Factureachat, Outfactureachat, Sortieitem, Caisse, Bank, DeviItem, CommandItem, CommandItemsupplier
+from main.models import Produit, Mark, Category, Supplier, Stockin, Itemsbysupplier, Client, Represent, Order, Orderitem, Clientprices, Bonlivraison, Facture, Outfacture, Livraisonitem, PaymentClientbl, PaymentClientfc,  PaymentSupplier, Bonsregle, Returnedsupplier, Avoirclient, Returned, Avoirsupplier, Orderitem, Carlogos, Ordersnotif, Connectedusers, Promotion, UserSession, Refstats, Notavailable, Cart, Wich, Devi, Notification, Modifierstock, Command, Notesrepresentant, Achathistory, Excelecheances, Bonsortie, Devisupplier, Commandsupplier, Avanceclient, Avancesupplier, Factureachat, Outfactureachat, Sortieitem, Caisse, Bank, DeviItem, CommandItem, CommandItemsupplier, Config, UserViewAccess
 from django.contrib.auth import logout
 from django.http import JsonResponse, HttpResponse, HttpResponseBadRequest, HttpResponseForbidden, HttpResponseNotAllowed, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
@@ -9383,6 +9383,7 @@ def searchreglfc(request):
 
 def admindash(request):
     # if post method
+    print("begin login")
     if request.method=='POST':
         print("POST request received for admin login")
         # get user and password
@@ -9396,13 +9397,13 @@ def admindash(request):
             if group == 'admin':
                 print("Admin user authenticated successfully")
                 login(request, user)
-                return redirect('main:system')
+                return redirect('products:system')
         else:
             print(f"User {username} failed authentication")
     if request.user.groups.all():
         group=request.user.groups.all().first().name
         if group == 'admin':
-            return redirect('main:system')
+            return redirect('products:system')
     return render(request, 'admindash.html')
 
 def yeardatareglfc(request):
@@ -11958,6 +11959,26 @@ def qrcodescanner(request):
     return render(request, 'qrcodescanner.html')
 
 
+# @user_passes_test(isadmin, login_url='main:loginpage')
+@login_required(login_url='main:loginpage')
+def system(request):
+    if not Config.objects.exists():
+        Config.objects.create()
+    ctx={
+        'title':'Dashboard',
+        # 'orders':Order.objects.filter(date__date=datetime.date.today()).count(),
+        # 'products':Produit.objects.all().count(),
+        # 'productthismonth':Orderitem.objects.filter(order__date__month=datetime.date.today().month).order_by('-qty')[:20],
+        # 'alerts':Produit.objects.filter(stocktotal__lte=F('minstock')).count(),
+        # 'blnotpaid':Bonlivraison.objects.filter(ispaid=False).count(),
+        # 'boncommand':Order.objects.filter(isdelivered=False).count(),
+        # 'soldtotal':round(Client.objects.aggregate(Sum('soldtotal'))['soldtotal__sum'] or 0, 2),
+
+
+
+    }
+    return render(request, 'dashboard.html', ctx)
+
 def productdata(request):
     id=request.GET.get('id')
     product=Produit.objects.get(pk=id)
@@ -11986,8 +12007,8 @@ def productdata(request):
         # 'coderef':product.coderef,
         # 'equivalent':product.equivalent,
         # 'diametre':product.diametre,
-        'farahbuyprice':product.frnetbuyprice,
-        'orghbuyprice':product.netbuyprice
+        'farahbuyprice':product.frbuyprice-(product.frbuyprice*product.frremise1/100),
+        'orghbuyprice':product.buyprice-(product.buyprice*product.remise1/100),
     })
 
 _ROUTE_DESCRIPTION_TERMS = {
