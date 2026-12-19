@@ -2644,8 +2644,8 @@ a .uil {
         console.log('minprice', minprice, price)
         if (parseFloat(price)<=parseFloat(minprice)){
           alertify.error('Prix inferieur au prix min')
-          tr.find('.price').val(minprice)
-          price=minprice
+          // tr.find('.price').val(minprice)
+          // price=minprice
         }
         let remise = tr.find('.remise').val()
         // net price will be prix achat
